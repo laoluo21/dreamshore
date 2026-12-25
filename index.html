@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#17112e" />
+    <meta name="description" content="走进一个永远停在黄昏的房间。一个可以自由探索的 3D 梦核小世界。" />
+    <title>落日未眠 · Dreamshore</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <main id="world" aria-label="梦核观景房三维场景"></main>
+    <div class="grain" aria-hidden="true"></div>
+    <header class="masthead">
+      <a class="wordmark" href="#" id="home-button" aria-label="回到梦境圆厅"><span class="sun-mark"></span><span>DREAMSHORE<span class="wordmark-cn">落日未眠</span></span></a>
+      <div class="world-status"><span class="live-dot"></span><span id="world-time">18:43</span><i></i><span id="world-description">落日未眠</span></div>
+    </header>
+    <section class="intro" id="intro" aria-labelledby="intro-title">
+      <p class="eyebrow"><span></span> A PLACE BETWEEN DREAMS</p>
+      <h1 id="intro-title">把时间，<br />留在<span>黄昏。</span></h1>
+      <p class="intro-copy" id="intro-copy">窗外是不会落下的太阳。<br />这里没有任务，只有一整个傍晚。</p>
+      <button class="enter-button" id="enter-button"><span>走进这个黄昏</span><span class="button-arrow">↗</span></button>
+      <div class="control-switch" role="group" aria-label="选择操控方式">
+        <button type="button" data-control="keyboard" aria-pressed="true">⌨ 键鼠操控</button>
+        <button type="button" data-control="screen" aria-pressed="false">✥ 屏幕操控</button>
+      </div>
+      <p class="input-hint" id="keyboard-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>移动</span><span class="hint-divider">/</span><span>鼠标环视</span></p>
+      <p class="input-hint" id="screen-hint" hidden>按住 ↑ 上滑锁定前进 · 拖动画面环视</p>
+    </section>
+    <div class="scene-caption" id="scene-caption"><span id="scene-number">01 / THE SUNSET ROOM</span><p id="scene-description">介于醒来与梦见之间</p><span class="caption-line"></span></div>
+    <div class="location-label"><span id="location-name">落日未眠</span><small id="location-detail">后门通向梦境圆厅</small><label class="flight-speed">巡游速度 <input id="flight-speed" type="range" min="0.25" max="3" step="0.25" value="1" aria-label="艇上巡游速度" /><output for="flight-speed" id="flight-speed-value">1×</output></label></div>
+    <div class="room-transition" id="room-transition" aria-live="polite"><span>THE DREAM GALLERY</span><p id="transition-name">梦境圆厅</p></div>
+    <div class="crosshair" id="crosshair" aria-hidden="true"></div>
+    <div class="interaction" id="interaction" hidden><kbd>E</kbd><span id="interaction-text">坐下，看一会儿落日</span></div>
+    <div class="play-hint" id="play-hint" hidden><span><kbd>W A S D</kbd> 漫步</span><span><kbd>E</kbd> 互动</span><span><kbd>Esc</kbd> 暂停</span></div>
+    <nav id="hall-picker" aria-label="选择房间" hidden>
+      <div class="hall-picker-heading"><h2>选择房间</h2><button type="button" id="hall-walk">在厅里走走 ↗</button></div>
+      <div id="hall-rooms"></div>
+    </nav>
+    <nav class="tools" aria-label="场景工具">
+      <button class="tool" id="sound-button" aria-label="开启音乐与音效" title="开启音乐与音效"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path id="sound-waves" d="m16 9 5 6m0-6-5 6"/></svg></button>
+      <button class="tool" id="control-button" aria-label="切换到屏幕操控" title="切换操控方式" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="5"/><path d="M6 12h6m-3-3v6M16 10h.01m2 4h.01"/></svg></button>
+      <span class="tool-separator"></span>
+      <button class="tool" id="clean-view-button" aria-label="隐藏界面" title="纯净观景 · H" aria-pressed="false">◉</button>
+      <button class="tool" id="photo-button" aria-label="保存当前画面" title="保存当前画面"><svg viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4v13H4Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+      <button class="tool" id="quality-button" aria-label="打开设置" title="设置"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button>
+      <button class="tool desktop-only" id="fullscreen-button" aria-label="切换全屏" title="全屏"><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
+    </nav>
+    <section class="settings" id="settings" hidden aria-label="游戏设置">
+      <div class="settings-heading">留一会儿 <button id="close-settings" aria-label="关闭设置">×</button></div>
+      <details id="street-guide" class="graphics-settings" hidden><summary>家属院街坊导览</summary>
+        <canvas width="892" height="608" aria-label="家属院五街坊位置图"></canvas>
+        <p class="street-here"></p><label>查看街坊<select aria-label="选择街坊"></select></label>
+        <div class="street-addresses"></div>
+      </details>
+      <div class="bedtime-controls">
+        <label>睡眠定时<select id="sleep-duration"></select></label>
+        <p class="graphics-note" id="sleep-status"></p>
+        <button type="button" id="sleep-start">开始定时</button>
+        <button type="button" id="sleep-cancel" hidden>取消定时</button>
+        <button type="button" id="sleep-retry" hidden>重试保持亮屏</button>
+      </div>
+      <label>操控方式<select id="control-select"><option value="keyboard">键盘 + 鼠标</option><option value="screen">屏幕方向键 + 拖动</option></select></label>
+      <label>全局步行速度 <span id="walk-speed-value">1.5×</span><input id="walk-speed" aria-label="全局步行速度" type="range" min="0.5" max="3" step="0.25" value="1.5" /></label>
+      <label>画面方案<select id="quality-select"><option value="high">清晰 · 优化效果</option><option value="ultra">极致 · 完整效果</option><option value="low">轻盈 · 节省开销</option><option value="custom" disabled>自定义</option></select></label>
+      <details class="graphics-settings"><summary>画面与性能细项</summary>
+        <p class="graphics-note">主画面与效果分别控制，所有设备使用相同方案。</p>
+        <label>主画面<select id="graphics-resolution"><option value="native">原生分辨率</option><option value="balanced">适度缩放</option></select></label>
+        <label>地面与水面倒影<select id="graphics-reflection"><option value="off">关闭</option><option value="balanced">优化分辨率</option><option value="full">完整分辨率</option></select></label>
+        <label>倒影更新<select id="graphics-reflectionRate"><option value="15">15 次 / 秒</option><option value="30">30 次 / 秒</option><option value="60">60 次 / 秒</option></select></label>
+        <label>玻璃效果<select id="graphics-transmission"><option value="off">简单透明</option><option value="balanced">环境反射近似</option><option value="reduced">真实折射 · 半尺寸</option><option value="full">真实折射 · 完整</option></select></label>
+        <label>阴影<select id="graphics-shadows"><option value="off">关闭</option><option value="cached">缓存 · 按需更新</option><option value="live">实时更新</option></select></label>
+        <label>柔光<select id="graphics-bloom"><option value="off">关闭</option><option value="soft">轻柔 · 优化</option><option value="full">完整多层柔光</option></select></label>
+        <label>远景细节<select id="graphics-distantDetail"><option value="auto">按距离分级</option><option value="full">完整几何</option></select></label>
+        <label>装饰灯光<select id="graphics-lighting"><option value="balanced">精简补光</option><option value="full">完整补光</option></select></label>
+        <label>景物动画<select id="graphics-animationRate"><option value="30">30 次 / 秒</option><option value="60">60 次 / 秒</option></select></label>
+        <label>目标帧率<select id="graphics-targetFps"><option value="60">60 FPS</option><option value="display">跟随屏幕刷新率</option></select></label>
+      </details>
+      <label>显示性能统计<input id="graphics-stats" type="checkbox" /></label>
+      <label>全局视野 <span id="view-angle-value">56°</span><input id="view-angle" aria-label="全局视野" type="range" min="45" max="70" value="56" /></label>
+      <label>家属院飞艇速度 <span id="airship-speed-value">1×</span><input id="airship-speed" aria-label="家属院飞艇巡游速度" type="range" min="0.25" max="3" step="0.25" value="1" /></label>
+      <label>环视灵敏度<input id="sensitivity" type="range" min="0.4" max="2" step="0.1" value="1" /></label>
+      <div class="audio-settings-title" id="audio-track-title">声音 · 门厅微光</div>
+      <label>BGM <span id="music-value">65%</span><input id="music-volume" aria-label="BGM 音量" type="range" min="0" max="100" value="65" /></label>
+      <label>环境音 <span id="ambience-value">30%</span><input id="ambience-volume" aria-label="环境音音量" type="range" min="0" max="100" value="30" /></label>
+      <label>脚步声 <span id="steps-value">65%</span><input id="steps-volume" aria-label="脚步声音量" type="range" min="0" max="100" value="65" /></label>
+      <button class="settings-home" id="reset-button">↩ 回到梦境圆厅</button>
+      <p>落日会一直等你。</p>
+    </section>
+    <output id="performance-panel" class="performance-panel" hidden aria-label="性能统计"></output>
+    <div class="loading" id="loading"><span id="loading-text">正在点亮这个傍晚</span><span class="loading-track"><i id="loading-bar"></i></span></div>
+    <div class="toast" id="toast" role="status"></div>
+    <div class="screen-controls" id="screen-controls" hidden>
+      <div class="direction-cluster" role="group" aria-label="屏幕移动方向键">
+        <span class="direction-label">漫 步</span>
+        <button class="direction up" type="button" data-move="forward" aria-label="向前移动" aria-pressed="false"></button>
+        <button class="direction left" type="button" data-move="left" aria-label="向左移动" aria-pressed="false"></button>
+        <span class="direction-center" aria-hidden="true">✦</span>
+        <button class="direction right" type="button" data-move="right" aria-label="向右移动" aria-pressed="false"></button>
+        <button class="direction down" type="button" data-move="backward" aria-label="向后移动" aria-pressed="false"></button>
+      </div>
+      <div class="look-hint" aria-hidden="true"><span>↔</span>拖动画面 · 环视</div>
+      <button id="touch-interact" aria-label="与附近物品互动">互动</button>
+      <button id="touch-pause" aria-label="暂停游戏">Ⅱ</button>
+    </div>
+    <button id="portal-return" hidden>返回落日未眠</button>
+    <button id="restore-view" hidden aria-label="恢复界面">恢复界面</button>
+    <div class="error-panel" id="error-panel" hidden><h2>这个傍晚还没准备好</h2><p id="error-text">请使用支持 WebGL 2 的浏览器打开。</p><button onclick="location.reload()">重新进入</button></div>
+    <dialog id="sleep-ended" aria-labelledby="sleep-ended-title">
+      <h2 id="sleep-ended-title">睡眠定时已结束</h2>
+      <button type="button" id="sleep-resume">继续漫游</button>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
