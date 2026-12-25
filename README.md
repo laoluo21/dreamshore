@@ -83,7 +83,7 @@
     <td width="50%" valign="top">
       <a href="https://m.gdjgxj.com/?room=after-school"><img src="src/assets/after-school-door.webp" width="100%" alt="放学时的砂子塘路街景"></a>
       <br><br><a href="https://m.gdjgxj.com/?room=after-school"><strong>12　放学以后　↗</strong></a>
-      <p>从砂子塘路的饮品窗口接过一杯双响炮。带着它穿过校门、内院和老居民巷，绕回放学那条路。</p>
+      <p>这间房以<strong>长沙稻田中学</strong>为原型。从砂子塘路的饮品窗口接过一杯双响炮，穿过校门、内院和老居民巷，重走放学那条路。</p>
     </td>
     <td width="50%" valign="top">
       <a href="https://m.gdjgxj.com/?room=last-train"><img src="src/assets/last-train-door.webp" width="100%" alt="落日照进绿皮火车的空座位"></a>
