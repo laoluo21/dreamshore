@@ -2,7 +2,9 @@
 
 # 落日未眠 · Dreamshore
 
-**一间开在浏览器里的梦境旅馆，推开十三扇门，去十三个地方散步。**
+**简体中文**　·　[English](README.en.md)
+
+**一间开在浏览器里的梦境旅馆，推开二十扇门，去二十个地方散步。**
 
 [**▶ 免费游玩 · 进入梦境圆厅**](https://m.gdjgxj.com/)　 · 　[房间图鉴](#房间图鉴)　 · 　[怎么走](#怎么走)　 · 　[本地运行](#本地运行)
 
@@ -91,12 +93,58 @@
       <p>绿皮火车驶过浅海。挑一个靠窗的硬座，看看车票，再去车尾摸摸猫。窗外的下一站叫「昨天」。</p>
     </td>
   </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://m.gdjgxj.com/?room=millennium-town"><img src="src/assets/millennium-town-door.webp" width="100%" alt="盛夏午后的铁路道口与钟楼"></a>
+      <br><br><a href="https://m.gdjgxj.com/?room=millennium-town"><strong>14　千禧十字镇　↗</strong></a>
+      <p>道口的铃响了，绿皮特快正从西边开来。等栏杆抬起，穿过大转盘，从商厦东侧登上钟楼天台。</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://m.gdjgxj.com/?room=nap-town"><img src="src/assets/nap-town-door.webp" width="100%" alt="午安路上静悄悄的店面和树荫"></a>
+      <br><br><a href="https://m.gdjgxj.com/?room=nap-town"><strong>15　午安镇　↗</strong></a>
+      <p>2002 年 7 月 23 日，全镇都在午睡。去斜对面的大众照相馆借台相机，看看洗出来的相片和取景框里有什么不同。</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://m.gdjgxj.com/?room=skylight-pool"><img src="src/assets/skylight-pool-door.webp" width="100%" alt="天窗下的室内泳池和水面倒影"></a>
+      <br><br><a href="https://m.gdjgxj.com/?room=skylight-pool"><strong>16　天光泳池　↗</strong></a>
+      <p>上午十点四十二分，整座泳池只有你。找一块映着天光的水面跳下去，水是温的。</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://m.gdjgxj.com/?room=tidal-eye"><img src="src/assets/tidal-eye-door.webp" width="100%" alt="从十七楼望向被海水淹没的城市"></a>
+      <br><br><a href="https://m.gdjgxj.com/?room=tidal-eye"><strong>17　潮汐之眼　↗</strong></a>
+      <p>街道已经沉到海里，十七楼的电梯还在等人。转过身，沿栏杆走到露台，看看远处的浪墙。</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://m.gdjgxj.com/?room=roche-limit"><img src="src/assets/roche-limit-door.webp" width="100%" alt="山路向海岸延伸，一颗巨大的行星悬在天空"></a>
+      <br><br><a href="https://m.gdjgxj.com/?room=roche-limit"><strong>18　洛希极限　↗</strong></a>
+      <p>吉普车沿山路往海边开，天上那颗行星占了小半边视野。坐在副驾驶看就好，遇见喜欢的风景，随时可以下车。</p>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://m.gdjgxj.com/?room=mistworks"><img src="src/assets/mistworks-door.webp" width="100%" alt="雨后的高架和雾中的炼厂"></a>
+      <br><br><a href="https://m.gdjgxj.com/?room=mistworks"><strong>19　雾城回响　↗</strong></a>
+      <p>清晨六点十九分，高架上的车一辆接一辆开进雾里。沿着炼厂往前走，留意右手边的电话。</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://m.gdjgxj.com/?room=cableway"><img src="src/assets/cableway-door.webp" width="100%" alt="暮色里的临江栈道与十二号缆车"></a>
+    </td>
+    <td width="50%" valign="middle">
+      <a href="https://m.gdjgxj.com/?room=cableway"><strong>20　微光索道　↗</strong></a>
+      <p>雨刚停，楼缝里还剩一点天光。沿栈道走过理发店和面档，到尽头的车站等十二号缆车，去对岸看灯。</p>
+    </td>
+  </tr>
 </table>
 
 ## 今晚从哪里开始
 
 - **想回到小时候**　从[向阳路小学](https://m.gdjgxj.com/?room=school)的操场出发，到[放学以后](https://m.gdjgxj.com/?room=after-school)买杯饮料，最后去[千禧家属院](https://m.gdjgxj.com/?room=courtyard)逛街。院门口的街坊总图能帮你认路。
 - **想把手放下来**　在[家属院](https://m.gdjgxj.com/?room=courtyard)登上飞艇，调慢巡游速度。它会随机选一栋地标绕行，镜头跟着建筑转。想听海浪，就去[蓝海眠室](https://m.gdjgxj.com/?room=lagoon)躺一会儿。
+- **想看一座城醒来，又睡去**　天亮前到[潮汐之眼](https://m.gdjgxj.com/?room=tidal-eye)的露台看海，午后去[午安镇](https://m.gdjgxj.com/?room=nap-town)拍一卷照片，天快黑时搭[微光索道](https://m.gdjgxj.com/?room=cableway)去对岸。
 - **刚好有八分钟**　坐上[开往昨天](https://m.gdjgxj.com/?room=last-train)的列车。每两分钟一站，沿途从午后走到黎明。想早点看见下一站，可以去拨过道尽头的挂钟。
 
 | 16:20 · 今天 | 18:46 · 昨天 | 22:08 · 小时候 | 05:24 · 外婆家 |
