@@ -1,6 +1,8 @@
 import { dockZ } from './sunset-dock-layout.ts';
 import { diningInside } from './after-school-dining-plan.ts';
 import { mainBlock } from './after-school-plan.ts';
+import { townSurfaceAt } from './town-plan.ts';
+import { napSurfaceAt } from './nap-plan.ts';
 
 export type FootstepSurface = 'tile' | 'stone' | 'wood' | 'rug' | 'passage';
 export const FOOTSTEP_RATE = 24000;
@@ -34,7 +36,11 @@ export function footstepSurface(location:string,x:number,y:number,z:number):Foot
   if(location==='aqua')return Math.hypot(x-.14,z+1.05)<1.04?'rug':'wood';
   if(location==='school')return (z < -41 && z > -48.4 && Math.abs(x)<5) || (z < -37 && z > -44.4 && Math.abs(x-31)<5) ? 'tile' : 'stone';
   if(location==='last-train')return z<-15.8?'passage':'wood';
-  if(location==='courtyard')return 'stone';
+  if(location==='millennium-town')return townSurfaceAt(x,y,z);
+  if(location==='nap-town')return napSurfaceAt(x,y,z);
+  // Eyes below 1.6 m stand in water: there the splashes are heard, not the soles. The stairs are stone.
+  if(location==='skylight-pool')return y<1.6?'rug':y>1.9&&y<6.6?'stone':'tile';
+  if(location==='courtyard'||location==='tidal-eye')return 'stone';
   if(location==='hall')return 'tile';
   if(location==='sunset'){
     if(y>.9&&y<2.5&&Math.abs(x)<6&&z>-4.42&&z<5.5){

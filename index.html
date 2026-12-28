@@ -32,7 +32,7 @@
     <div class="room-transition" id="room-transition" aria-live="polite"><span>THE DREAM GALLERY</span><p id="transition-name">梦境圆厅</p></div>
     <div class="crosshair" id="crosshair" aria-hidden="true"></div>
     <div class="interaction" id="interaction" hidden><kbd>E</kbd><span id="interaction-text">坐下，看一会儿落日</span></div>
-    <div class="play-hint" id="play-hint" hidden><span><kbd>W A S D</kbd> 漫步</span><span><kbd>E</kbd> 互动</span><span><kbd>Esc</kbd> 暂停</span></div>
+    <div class="play-hint" id="play-hint" hidden><span><kbd>W A S D</kbd> 漫步</span><span><kbd>E</kbd> 互动</span><span class="perspective-hint"><kbd>V</kbd> 视角</span><span><kbd>Esc</kbd> 暂停</span></div>
     <nav id="hall-picker" aria-label="选择房间" hidden>
       <div class="hall-picker-heading"><h2>选择房间</h2><button type="button" id="hall-walk">在厅里走走 ↗</button></div>
       <div id="hall-rooms"></div>
@@ -41,6 +41,7 @@
       <button class="tool" id="sound-button" aria-label="开启音乐与音效" title="开启音乐与音效"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path id="sound-waves" d="m16 9 5 6m0-6-5 6"/></svg></button>
       <button class="tool" id="control-button" aria-label="切换到屏幕操控" title="切换操控方式" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="5"/><path d="M6 12h6m-3-3v6M16 10h.01m2 4h.01"/></svg></button>
       <span class="tool-separator"></span>
+      <button hidden type="button" class="tool" id="perspective-button" aria-label="切换到第一人称" title="切换视角 · V" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/><circle cx="12" cy="9.3" r="2.8"/><path d="M7 17c.5-4.8 9.5-4.8 10 0"/></svg></button>
       <button class="tool" id="clean-view-button" aria-label="隐藏界面" title="纯净观景 · H" aria-pressed="false">◉</button>
       <button class="tool" id="photo-button" aria-label="保存当前画面" title="保存当前画面"><svg viewBox="0 0 24 24"><path d="M4 7h4l2-3h4l2 3h4v13H4Z"/><circle cx="12" cy="13" r="4"/></svg></button>
       <button class="tool" id="quality-button" aria-label="打开设置" title="设置"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button>

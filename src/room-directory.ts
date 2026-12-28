@@ -13,6 +13,13 @@ const rooms = [
   {id:'lagoon', name:'蓝海眠室', color:'#56ccf2', preview:new URL('./assets/lagoon-door.webp',import.meta.url).href},
   {id:'after-school', name:'放学以后', color:'#f2be81', preview:new URL('./assets/after-school-door.webp',import.meta.url).href},
   {id:'last-train', name:'开往昨天', color:'#8fb7c9', preview:new URL('./assets/last-train-door.webp',import.meta.url).href},
+  {id:'millennium-town', name:'千禧十字镇', color:'#67c8eb', preview:new URL('./assets/millennium-town-door.webp',import.meta.url).href},
+  {id:'nap-town', name:'午安镇', color:'#e9c25f', preview:new URL('./assets/nap-town-door.webp',import.meta.url).href},
+  {id:'skylight-pool', name:'天光泳池', color:'#35bccb', preview:new URL('./assets/skylight-pool-door.webp',import.meta.url).href},
+  {id:'tidal-eye', name:'潮汐之眼', color:'#76a7bd', preview:new URL('./assets/tidal-eye-door.webp',import.meta.url).href},
+  {id:'roche-limit', name:'洛希极限', color:'#7fa6a8', preview:new URL('./assets/roche-limit-door.webp',import.meta.url).href},
+  {id:'mistworks', name:'雾城回响', color:'#b98965', preview:new URL('./assets/mistworks-door.webp',import.meta.url).href},
+  {id:'cableway', name:'微光索道', color:'#e8926a', preview:new URL('./assets/cableway-door.webp',import.meta.url).href},
 ] as const;
 
 export type HallDestination = typeof rooms[number]['id'];

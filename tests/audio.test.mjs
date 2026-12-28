@@ -120,7 +120,7 @@ test('every room and hall has its own bespoke soundtrack, looping score and ambi
     assert.ok(audio.soundtrackTitle.length > 0, `${loc} has a displayable title`);
   }
   const suiteIds = Object.keys(SUITE_METADATA).sort();
-  assert.deepEqual(suiteIds, ['after-school', 'aqua', 'autumn', 'azure', 'horizon', 'lagoon', 'last-train', 'nocturne', 'online', 'school', 'velvet']);
+  assert.deepEqual(suiteIds, ['after-school', 'aqua', 'autumn', 'azure', 'cableway', 'horizon', 'lagoon', 'last-train', 'millennium-town', 'mistworks', 'nap-town', 'nocturne', 'online', 'roche-limit', 'school', 'skylight-pool', 'tidal-eye', 'velvet']);
   audio.setLocation('hall');
   for (const id of suiteIds) {
     const meta = SUITE_METADATA[id];
@@ -607,4 +607,29 @@ test('12 · school sounds are sparse, bounded and do not replay a backlog on res
   const before=ctx.sources.length;
   audio.updateSchool(0,1.59,12,0);
   assert.equal(ctx.sources.length,before,'no stale events on the first frame');
+});
+
+test('19 · mist, passing tyres, the switchboard and an answering whistle follow the room',async t=>{
+  const ctx=new Context(),audio=new Ambience(()=>ctx);t.after(()=>audio.dispose());
+  audio.setLocation('mistworks');await audio.start();
+  assert.equal(audio.soundtrack,'six-nineteen');assert.equal(audio.soundtrackTitle,'六点十九分的汽笛');
+  const bed=audio.mistAudio,city={cars:[{x:3,s:6,v:6.3}],call:0,horn:0,haze:0};
+  assert.ok(bed);
+  const frame=(x,z,yaw)=>{ctx.currentTime+=.1;audio.updateMist(x,z,yaw,city);};
+  frame(0,-6,0);const near=bed.tyres.gain.value,clear=bed.spray.gain.value;
+  assert.ok(near>0&&bed.passing.pan.value>.7);
+  frame(0,-6,Math.PI);assert.ok(bed.passing.pan.value<-.7);
+  city.haze=.94;frame(-29,-215,0);
+  assert.ok(bed.tyres.gain.value<near*.05&&bed.spray.gain.value>clear*4);
+  const count=ctx.oscillators.length;
+  city.call++;frame(0,-24,0);const call=ctx.oscillators.length;
+  assert.ok(call-count>=16);frame(0,-24,0);assert.equal(ctx.oscillators.length,call);
+  city.horn++;frame(-42,-321,0);
+  assert.ok(ctx.oscillators.length>=call+20);
+  const muted=ctx.oscillators.length;await audio.toggle();city.horn++;frame(-42,-321,0);
+  assert.equal(ctx.oscillators.length,muted);
+  const live=[...bed.voices];assert.ok(live.length>10);
+  audio.setLocation('hall');assert.ok(!audio.mistAudio);
+  assert.ok(live.every(s=>s.stopped&&s.disconnected));
+  assert.equal(bed.voices.size,0);
 });

@@ -64,6 +64,13 @@ const dreamCaptions: Partial<Record<LocationId, {hint:string; intro:string}>> = 
   sunset:{hint:'窗前中央通向观景平台 · 右侧楼梯可下岛',intro:'身后有两扇门。<br />粉色任意门通往远方，白色门通往梦境圆厅。'},
   'after-school':{hint:'沿着斑马线，走回那条放学的路',intro:'下课铃响过了。<br />路边那家小店还亮着灯。'},
   'last-train':{hint:'沿过道往前走，靠窗的座位都空着',intro:'午后四点二十分，车厢里只剩你一个人。<br />海水漫过铁轨，列车正开往昨天。'},
+  'millennium-town':{hint:'穿过前方铁道道口是大转盘 · 商厦东侧可登钟楼天台',intro:'二〇〇二年盛夏午后两点四十，蝉鸣刚起。<br />绿皮特快正要经过十字道口，冰柜里还冰着橘子汽水。'},
+  'skylight-pool':{hint:'水面映着天窗 · 池边随时可以跳下去',intro:'上午十点四十二分，水是温的。<br />这里很大，没有别人。'},
+  'tidal-eye':{hint:'沿栏杆往身后走，可以到露台',intro:'清晨五点十七分，海水淹过了街道。<br />十七楼的电梯，还在等人。'},
+  'nap-town':{hint:'走出门洞就是午安路 · 斜对面的照相馆开着门',intro:'二〇〇二年七月二十三日，星期二，大暑。<br />下午两点十七分，全镇都在午睡，只有你醒着。'},
+  mistworks:{hint:'沿高架走进雾里 · 右侧有一部电话',intro:'清晨六点十九分，雨刚停。<br />高架上所有的车，都往雾里开。'},
+  cableway:{hint:'沿栈道往前走，尽头是缆车站 · 十二号，往对岸',intro:'傍晚七点四十四分，雨刚停。<br />楼缝里还剩最后一点光，十二号缆车正从对面过来。'},
+  'roche-limit':{hint:'坐着就好 · 想下车走走，随时可以',intro:'下午四点十四分，它占去了小半边天。<br />你坐在副驾驶上，山路一直往海边下去。'},
   lagoon:{hint:'到床边躺下，或去书桌前听听深海',intro:'海面在天花板上晃动。<br />蝠鲼绕了一圈，又游回你的窗前。'},
   horizon:{hint:'到窗前看海，或去桌边唤醒电脑',intro:'八月的早上，海风拉开了白纱。<br />电脑里还留着一封没读的信。'},
   autumn:{hint:'沿小路去看晚霞，右手边的秋千可以坐',intro:'晚风吹过芒草。<br />树下的秋千还在等你。'},
@@ -258,7 +265,7 @@ async function boot() {
     document.body.classList.toggle('room-seated',!!seat);
     document.body.classList.toggle('at-piano',!!seat?.instrument);
     const caption=dreamCaptions[gallery.location];
-    if(caption)$('location-detail').textContent=seat?.desktop&&controlMode==='screen'?(gallery.location==='lagoon'?'轻触图鉴、水听器或信封':'轻触屏幕里的相册、耳机或信封'):seat?.caption??(seat?.instrument
+    if(caption)$('location-detail').textContent=seat?.desktop&&controlMode==='screen'?(gallery.location==='lagoon'?'轻触图鉴、水听器或信封':gallery.location==='millennium-town'?'轻触屏幕图标切换 QQ、千千静听或相册':'轻触屏幕里的相册、耳机或信封'):seat?.caption??(seat?.instrument
       ? controlMode==='screen'?'轻触琴键弹奏':'数字 1 至 8 弹奏 · E 起身'
       : seat ? gallery.location==='autumn'?'风吹过十月的芒草':gallery.location==='velvet'?'今夜的吧台还亮着灯':gallery.location==='azure'?'花影下的海风':'窗边的烛光席' : gallery.theme?.locationHint?.(camera.position)??caption.hint);
   }
@@ -278,8 +285,9 @@ async function boot() {
   const canvas = renderer.domElement;
   let overview=false;
   let approach:{from:THREE.Vector3;to:THREE.Vector3;seconds:number;elapsed:number}|undefined;
+  let glanceTime:number|undefined;
   function lookAround(dx:number,dy:number,scale:number){
-    if(dx||dy)approach=undefined;
+    if(dx||dy){approach=undefined;glanceTime=undefined;}
     const deltaYaw=-dx*scale*settings.sensitivity,deltaPitch=-dy*scale*settings.sensitivity;
     if(ridingAirship && gallery.theme?.airship){
       gallery.theme.airship.lookAround(deltaYaw,deltaPitch);
@@ -335,6 +343,10 @@ async function boot() {
     }
     const key=instrument?.pick(ray);
     if(key!==undefined)playNote(key);
+  });
+  // Whatever is in the hand goes off on a click. Without pointer lock a click is also how the view is dragged, so F and the touch button cover that.
+  canvas.addEventListener('pointerdown',event=>{
+    if(event.button===0&&document.pointerLockElement===canvas&&playing&&!changingRoom)gallery.theme?.handheld?.press();
   });
   canvas.addEventListener('click',event=>{
     if(!overview || changingRoom || Math.hypot(event.clientX-tapStart.x,event.clientY-tapStart.y)>8)return;
@@ -412,14 +424,14 @@ async function boot() {
   document.body.append(letter);
   function renderWorld() {
     const theme=gallery.theme;
-    if(theme?.render) theme.render(renderer,camera,graphics);
+    if(theme?.render) theme.render(renderer,camera,graphics,seated);
     else composer.render();
   }
   async function switchLocation(destination: LocationId, resetView = false) {
     if (changingRoom) return;
     gallery.cancelHallEntry();
     letter.hidden=true;
-    approach=undefined;
+    approach=undefined;glanceTime=undefined;
     const transitionStarted=performance.now();
     anywhereDoor?.reset();
     ridingAirship=false;
@@ -483,17 +495,36 @@ async function boot() {
       const start=startKey&&views&&Object.hasOwn(views,startKey)?views[startKey]:undefined;
       if(start)camera.position.set(...start.position);
       const track=start?undefined:gallery.theme?.entry?.approach;
-      if(track&&playing&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      if(track&&(playing||gallery.theme?.perspective)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
         approach={from:new THREE.Vector3(...track.from),to:arrival.position.clone(),seconds:track.seconds,elapsed:0};
         camera.position.copy(approach.from);
       }
       yaw = resetView ? HOME_YAW : start?.yaw??arrival.yaw; pitch = resetView ? HOME_PITCH : start?.pitch??arrival.pitch;
       updateView();
+      const glance=start?undefined:gallery.theme?.entry?.glance;
+      if(glance){
+        ({yaw,pitch}=glance.at(0,camera.aspect));
+        if(!matchMedia('(prefers-reduced-motion: reduce)').matches)glanceTime=0;
+      }
       camera.rotation.set(pitch,yaw,0,'YXZ');
       seated = false; useSeat(); nearby = null; targetPosition.copy(camera.position);
+      // Some rooms begin in a seat, which may already be moving.
+      const aboard=start?undefined:gallery.theme?.entry?.aboard?.(matchMedia('(prefers-reduced-motion: reduce)').matches);
+      if(aboard){
+        savedPosition.copy(camera.position);savedYaw=yaw;savedPitch=pitch;
+        seated=true;targetPosition.copy(aboard.position);camera.position.copy(aboard.position);
+        yaw=aboard.yaw;pitch=aboard.pitch;camera.rotation.set(pitch,yaw,0,'YXZ');useSeat(aboard);
+      }
       document.body.classList.toggle('horizon',brightSuite);
       document.body.classList.toggle('after-school',destination==='after-school');
       document.body.classList.toggle('last-train',destination==='last-train');
+      document.body.classList.toggle('nap-town',destination==='nap-town');
+      document.body.classList.toggle('skylight-pool',destination==='skylight-pool');
+      document.body.classList.toggle('tidal-eye',destination==='tidal-eye');
+      document.body.classList.toggle('mistworks',destination==='mistworks');
+      document.body.classList.toggle('cableway',destination==='cableway');
+      syncPerspective();
+      document.body.classList.toggle('roche-limit',destination==='roche-limit');
       document.body.classList.toggle('daylight', !['sunset','online','velvet','nocturne','after-school'].includes(destination)&&(gallery.theme?.daylight?.()??true));
       $('location-name').textContent = arrival.name;
       $('location-detail').textContent = (start&&gallery.theme?.locationHint?.(camera.position)) ?? dreamCaptions[destination]?.hint ?? (destination === 'hall' ? '点选门或房名进入' : destination === 'courtyard' ? '院门右侧可搭乘槐荫号飞艇' : destination === 'online' ? '沿着小路去江边，左边的长椅还空着' : destination === 'school' ? '左边是操场，右边是篮球场 · 穿过池塘边的回廊去教室' : '身后的门可以返回圆厅');
@@ -507,7 +538,7 @@ async function boot() {
       await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));
       renderer.info.reset();renderWorld();
       await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));
-      if(!overview&&(playing||(!brightSuite&&destination!=='after-school')))toast(`已抵达 · ${arrival.name}`);
+      if(!overview&&!glance&&(playing||(!brightSuite&&destination!=='after-school')))toast(`已抵达 · ${arrival.name}`);
     } catch (error) {
       if(overview && document.pointerLockElement)document.exitPointerLock();
       console.error('Room transition failed:', error); gallery.scene.add(reflection); toast('这扇门暂时没有打开，请再试一次。');
@@ -537,12 +568,16 @@ async function boot() {
     const keepsake=gallery.theme?.keepsake;
     if(keepsake?.prompt(camera.position,camera.getWorldDirection(forward))){
       keepsake.use();letter.hidden=!keepsake.reading;
+      if(gallery.location==='millennium-town'){
+        ambience.townCue('soda');
+        toast(keepsake.carrying?'拿了一瓶冰镇橘子汽水，瓶壁还挂着水珠。':'把橘子汽水轻轻放回了冰柜。');
+      }
       return;
     }
     const props=gallery.theme?.props;
     if(!doorNearby&&props?.prompt(camera.position,camera.getWorldDirection(forward))){
-      const {message,sound}=props.use();
-      toast(message);if(sound)ambience.trainCue(sound);
+      const {message,sound,townSound}=props.use();
+      toast(message);if(sound)ambience.trainCue(sound);if(townSound)ambience.townCue(townSound);
       return;
     }
     const airship=gallery.theme?.airship;
@@ -599,8 +634,11 @@ async function boot() {
       return;
     }
     if (seated) {
+      // A seat that has travelled says where one gets off.
+      const down=activeSeat?.leave?.();
+      if(down){savedPosition.copy(down.position);savedYaw=down.yaw;savedPitch=down.pitch;}
       screenInput.clear();seated = false; useSeat(); camera.position.copy(savedPosition); targetPosition.copy(savedPosition); yaw = savedYaw; pitch = savedPitch;
-      toast('站起来，继续逛逛。');
+      toast(down?.toast??'站起来，继续逛逛。');
     } else if (nearby === 'seat') {
       const seat=gallery.theme?.seat?.(camera.position);
       if(!seat)return;
@@ -674,6 +712,20 @@ async function boot() {
   document.addEventListener('pointerlockerror', () => toast('按住画面拖动环视，WASD 移动'));
   $('home-button').addEventListener('click', e => { e.preventDefault(); pause(); reset(); });
   $('reset-button').addEventListener('click', reset);
+  function syncPerspective(){
+    const pov=gallery.theme?.perspective,button=$('perspective-button');
+    button.hidden=!pov;
+    const label=pov?.first?'切换到跟随视角':'切换到第一人称';
+    button.title=label+' · V';button.setAttribute('aria-label',label);button.setAttribute('aria-pressed',String(!!pov?.first));
+    document.body.classList.toggle('following-walker',!!pov&&!pov.first);
+  }
+  function changePerspective(){
+    const pov=gallery.theme?.perspective;
+    if(!pov||changingRoom||seated)return;
+    pov.toggle();syncPerspective();
+    toast(pov.first?'第一人称视角':'跟随视角');
+  }
+  $('perspective-button').addEventListener('click',changePerspective);
   $('touch-pause').addEventListener('click', pause);
   $('touch-interact').addEventListener('click', interact);
   $('portal-return').addEventListener('click',()=>{
@@ -693,9 +745,11 @@ async function boot() {
     if(activeSeat?.instrument && playing && !e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey && /^Digit[1-8]$/.test(e.code)){
       playNote([60,62,64,65,67,69,71,72][Number(e.code.slice(-1))-1]);return;
     }
+    if (e.code === 'KeyV' && !e.repeat && !e.metaKey && !e.ctrlKey && playing)changePerspective();
     if (e.code === 'KeyH' && !e.repeat) setCleanView(!cleanView);
     if (e.code === 'Escape' && playing) pause();
     if (e.code === 'KeyE' && !e.repeat) interact();
+    if (e.code === 'KeyF' && !e.repeat && playing && !changingRoom) gallery.theme?.handheld?.press();
     if (e.code === 'KeyR' && playing && !e.repeat) reset();
     keys.add(e.code);
   });
@@ -863,7 +917,7 @@ async function boot() {
     if(entry){
       const base=(entry.fov??56)+(settings.viewAngle-56)*.78;
       const widen=THREE.MathUtils.clamp(1.66/camera.aspect,1,2.25);
-      camera.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(base/2))*widen));
+      camera.fov=entry.lens?entry.lens(camera.aspect,settings.viewAngle):THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(base/2))*widen));
     }
     if(gallery.location==='horizon'||gallery.location==='lagoon'){
       const lagoon=gallery.location==='lagoon';
@@ -874,6 +928,20 @@ async function boot() {
       camera.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(half)*widen));
       // Architectural two-point perspective. Match the vertical tilt-shift of the Blender camera.
       camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*(lagoon?91/1582:.114)/widen,innerWidth,innerHeight);
+    }
+    if(gallery.location==='tidal-eye'){
+      // The reference has a 1430 px focal length on a 1180 × 2320 image.
+      // Keep the crest and the parapet in shot even on narrower phones.
+      const wide=THREE.MathUtils.smoothstep(camera.aspect,.55,1.6);
+      const half=THREE.MathUtils.degToRad((78-17*wide+(settings.viewAngle-56)*.72)/2);
+      camera.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(half)*THREE.MathUtils.clamp(.509/camera.aspect,1,1.19)));
+    }
+    if(gallery.location==='skylight-pool'){
+      // The picture this hall was measured from: a level camera, 72 degrees from top to bottom, with the horizon
+      // below the middle of a tall frame. Tall displays keep its whole width, wide ones nearly all of its height.
+      const tall=.7303,tan=Math.max(Math.tan(THREE.MathUtils.degToRad((70+(settings.viewAngle-56)*.74)/2)),Math.min(.4365/camera.aspect,1.12));
+      camera.fov=THREE.MathUtils.radToDeg(2*Math.atan(tan));
+      camera.setViewOffset(innerWidth,innerHeight,0,-innerHeight*.0587*Math.min(1,tall/tan),innerWidth,innerHeight);
     }
     if(gallery.location==='after-school'){
       const perspective=THREE.MathUtils.degToRad((52+(settings.viewAngle-56)*.75)/2);
@@ -961,7 +1029,13 @@ async function boot() {
       let x = Number(keys.has('KeyD') || keys.has('ArrowRight')) - Number(keys.has('KeyA') || keys.has('ArrowLeft')) + screenInput.movement.x;
       let z = Number(keys.has('KeyW') || keys.has('ArrowUp')) - Number(keys.has('KeyS') || keys.has('ArrowDown')) + screenInput.movement.z;
       const length = Math.hypot(x, z); if (length > 1) { x /= length; z /= length; }
-      if(length)approach=undefined;
+      if(length){approach=undefined;glanceTime=undefined;}
+      const glance=gallery.theme?.entry?.glance;
+      if(glance&&glanceTime!==undefined){
+        glanceTime+=dt;
+        ({yaw,pitch}=glance.at(Math.min(glanceTime,glance.seconds),camera.aspect));
+        if(glanceTime>=glance.seconds)glanceTime=undefined;
+      }
       if(approach){
         approach.elapsed+=dt;
         const t=THREE.MathUtils.smoothstep(approach.elapsed,0,approach.seconds);
@@ -972,7 +1046,7 @@ async function boot() {
       // Gentle acceleration with immediate release: no drift through doorways or furniture.
       walkVelocity.x=x===0?0:THREE.MathUtils.lerp(walkVelocity.x,x,ramp);
       walkVelocity.y=z===0?0:THREE.MathUtils.lerp(walkVelocity.y,z,ramp);
-      advanceWalk(camera.position,walkVelocity,yaw,running,settings.walkSpeed,dt,collides,walkingEyeHeight);
+      advanceWalk(camera.position,walkVelocity,yaw,running,settings.walkSpeed*(gallery.theme?.pace?.()??1),dt,collides,walkingEyeHeight);
     }
     if(playing&&!changingRoom&&!preparingGraphics&&gallery.location==='sunset'&&!ridingTransport){
       const arrival=anywhereDoor.cross(camera.position,yaw,pitch);
@@ -980,9 +1054,22 @@ async function boot() {
     }
     if(!playing||seated||changingRoom||ridingAirship)walkVelocity.set(0,0);
     if(gallery.location==='after-school')ambience.updateSchool(camera.position.x,camera.position.y,camera.position.z,yaw);
+    const townAmbient=gallery.theme?.townAmbient;
+    if(townAmbient)ambience.updateTown(camera.position.x,camera.position.y,camera.position.z,townAmbient.crossing,townAmbient.nightFactor);
+    const napAmbient=gallery.theme?.napAmbient;
+    if(napAmbient)ambience.updateNap(camera.position.x,camera.position.y,camera.position.z,yaw,napAmbient);
+    if(gallery.location==='tidal-eye')ambience.updateTide(camera.position.x,camera.position.z,yaw,!!gallery.theme?.tideRadio);
+    const poolAmbient=gallery.theme?.poolAmbient;
+    if(poolAmbient)ambience.updatePool(camera.position.x,camera.position.y,camera.position.z,yaw,poolAmbient);
+    const mistAmbient=gallery.theme?.mistAmbient;
+    if(mistAmbient)ambience.updateMist(camera.position.x,camera.position.z,yaw,mistAmbient);
+    const cableAmbient=gallery.theme?.cableAmbient;
+    if(cableAmbient)ambience.updateCable(camera.position.x,camera.position.y,camera.position.z,yaw,cableAmbient);
+    const rocheAmbient=gallery.theme?.rocheAmbient;
+    if(rocheAmbient)ambience.updateRoche(camera.position.x,camera.position.y,camera.position.z,camera.rotation.y,rocheAmbient);
     const ride=gallery.theme?.ride;
     if(ride)ambience.updateTrain(ride.metres,ride.speed,camera.position.z);
-    const surface=footstepSurface(gallery.location,camera.position.x,camera.position.y,camera.position.z);
+    const surface=gallery.theme?.footing?.(camera.position.x,camera.position.y,camera.position.z)??footstepSurface(gallery.location,camera.position.x,camera.position.y,camera.position.z);
     ambience.updateMovement(playing && !ridingAirship && !seated && !changingRoom && !preparingGraphics ? Math.hypot(camera.position.x - previousX, camera.position.z - previousZ) : 0, surface, running);
     if (seated) camera.position.lerp(activeSeat?.position??targetPosition, 1 - Math.exp(-4 * dt));
     camera.rotation.set(pitch, yaw, 0, 'YXZ');
@@ -1055,6 +1142,8 @@ async function boot() {
     }
     if(updateUi&&gallery.theme?.daylight)document.body.classList.toggle('daylight',gallery.theme.daylight());
     gallery.theme?.updateViewer?.(camera.position,dt);
+    const murmur=playing?gallery.theme?.murmurs?.():undefined;
+    if(murmur){for(const cue of murmur.cues)ambience.napCue(cue);for(const cue of murmur.poolCues??[])ambience.poolCue(cue);for(const cue of murmur.rocheCues??[])ambience.rocheCue(cue);for(const cue of murmur.cableCues??[])ambience.cableCue(cue);if(murmur.toast)toast(murmur.toast);}
     gallery.update(t,dt,updateScenery);
     if(graphics.shadows==='cached'){
       const doorState=gallery.doors.map(d=>d.progress.toFixed(2)).join('/');
@@ -1110,10 +1199,12 @@ async function boot() {
       const prop=doorNearby?undefined:gallery.theme?.props?.prompt(p,forward);
       const keepsakeHint=keepsake?.prompt(p,forward)??prop?.text;
       $('interaction').hidden = changingRoom || (!keepsakeHint && !portalNearby && !seated && !nearby && !doorNearby && !transportInteraction);
-      $('interaction-text').textContent = keepsakeHint || (portalNearby?anywhereDoor.hint():'') || transportInteraction || (doorNearby ? doorHint : seated ? '起身，继续漫步' : roomSeat ? roomSeat.label : nearby === 'bench' ? '坐下，看一会儿烟花' : nearby === 'desk' ? '坐回课桌前' : nearby === 'sofa' ? '坐下，看一会儿落日' : '切换街机的梦境频道');
+      const words = keepsakeHint || (portalNearby?anywhereDoor.hint():'') || transportInteraction || (doorNearby ? doorHint : seated ? activeSeat?.rise ?? '起身，继续漫步' : roomSeat ? roomSeat.label : nearby === 'bench' ? '坐下，看一会儿烟花' : nearby === 'desk' ? '坐回课桌前' : nearby === 'sofa' ? '坐下，看一会儿落日' : '切换街机的梦境频道');
+      // A prompt that has faded in a seat comes back when it says something new.
+      if($('interaction-text').textContent!==words){$('interaction-text').textContent=words;const box=$('interaction');box.classList.remove('fresh');void box.offsetWidth;box.classList.add('fresh');}
       $('touch-interact').style.display = !changingRoom && (keepsakeHint || portalNearby || seated || nearby || doorNearby || transportInteraction) ? 'block' : 'none';
-      $('touch-interact').textContent = prop ? prop.short : keepsakeHint ? (keepsake?.reading?'收好':keepsake?.carrying?'读信':'拿起') : portalNearby ? anywhereDoor.state().opened?'关门':'开任意门' : transportInteraction ? waitUntil !== null ? '等下一班' : ridingAirship ? '下艇' : ridingTransport ? '离开载具' : '乘坐' : doorNearby ? doorNearby.destination ? '进入' : doorNearby.opened ? '关门' : '开门' : seated ? '起身' : roomSeat?.label.startsWith('躺下') ? '躺下' : roomSeat || nearby === 'bench' ? '坐下' : '互动';
-      $('touch-interact').setAttribute('aria-label', keepsakeHint || (portalNearby?anywhereDoor.hint():'') || transportInteraction || (doorNearby ? doorHint : seated ? '起身' : roomSeat?.label ?? '与附近物品互动'));
+      $('touch-interact').textContent = prop ? prop.short : keepsakeHint ? (keepsake?.reading?'收好':keepsake?.carrying?'读信':'拿起') : portalNearby ? anywhereDoor.state().opened?'关门':'开任意门' : transportInteraction ? waitUntil !== null ? '等下一班' : ridingAirship ? '下艇' : ridingTransport ? '离开载具' : '乘坐' : doorNearby ? doorNearby.destination ? '进入' : doorNearby.opened ? '关门' : '开门' : seated ? activeSeat?.riseShort ?? '起身' : roomSeat?.labelShort ?? (roomSeat?.label.startsWith('躺下') ? '躺下' : roomSeat || nearby === 'bench' ? '坐下' : '互动');
+      $('touch-interact').setAttribute('aria-label', keepsakeHint || (portalNearby?anywhereDoor.hint():'') || transportInteraction || (doorNearby ? doorHint : seated ? activeSeat?.rise ?? '起身' : roomSeat?.label ?? '与附近物品互动'));
     }
     if(changingRoom||preparingGraphics)return;
     renderer.info.reset();if(graphics.stats)gpuTimer.begin(now);
@@ -1141,7 +1232,7 @@ async function boot() {
   ready = true;
   $('enter-button').removeAttribute('disabled');$('quality-button').removeAttribute('disabled');
   setTimeout(() => { $('loading').style.opacity = '0'; setTimeout(() => $('loading').hidden = true, 600); }, 400);
-  $('intro-title').innerHTML=initialRoom==='after-school'?'放学<span>以后</span>':initialRoom==='last-train'?'开往<span>昨天</span>':initialRoom==='lagoon'?'蓝海<span>眠室</span>':initialRoom==='horizon'?'晴空<span>彼岸</span>':'推开门，<br />走进<span>另一个梦。</span>';
+  $('intro-title').innerHTML=initialRoom==='cableway'?'微光<span>索道</span>':initialRoom==='mistworks'?'雾城<span>回响</span>':initialRoom==='after-school'?'放学<span>以后</span>':initialRoom==='last-train'?'开往<span>昨天</span>':initialRoom==='millennium-town'?'千禧<span>十字镇</span>':initialRoom==='nap-town'?'午安<span>镇</span>':initialRoom==='tidal-eye'?'潮汐<span>之眼</span>':initialRoom==='roche-limit'?'洛希<span>极限</span>':initialRoom==='skylight-pool'?'天光<span>泳池</span>':initialRoom==='lagoon'?'蓝海<span>眠室</span>':initialRoom==='horizon'?'晴空<span>彼岸</span>':'推开门，<br />走进<span>另一个梦。</span>';
   $('enter-button').querySelector('span')!.textContent='开始漫游';
   requestAnimationFrame(animate);
   // A read-only snapshot is useful for local QA without exposing scene internals.

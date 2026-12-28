@@ -274,3 +274,130 @@ body.last-train.daylight .intro-copy,body.last-train.daylight .input-hint,body.l
 body.last-train.daylight .location-label,body.last-train.daylight .world-status{color:#1f4a5b;text-shadow:0 0 9px #fff8e6,0 0 3px #fff8e6}
 body.last-train.daylight .location-label small{color:#2b5768}
 body.last-train:not(.daylight) .location-label,body.last-train:not(.daylight) .world-status,body.last-train:not(.daylight) .intro-copy{text-shadow:0 1px 9px #171a3acc,0 0 3px #171a3a99}
+
+/* 15 · Noon is bright everywhere, so the lettering brings its own shade, like the green film on shop windows. */
+body.nap-town::before{background:linear-gradient(94deg,#0b332ed1,#0e3c367a 31%,transparent 60%)}
+body.nap-town::after{box-shadow:none}
+body.nap-town.clean-view::before{opacity:0}
+body.nap-town .masthead,body.nap-town .location-label,body.nap-town .play-hint,body.nap-town .scene-caption,body.nap-town .look-hint,body.nap-town .direction-label{color:#fffaf0;text-shadow:0 1px 2px #0c2f2ac7,0 0 12px #0c2f2a8c}
+body.nap-town .wordmark-cn,body.nap-town .world-status,body.nap-town .location-label small,body.nap-town .scene-caption p{color:#fffaf0e8}
+body.nap-town .intro{color:#fffaf0;filter:drop-shadow(0 1px 9px #0b332e94)}
+body.nap-town h1>span{color:#ffdf8e}
+body.nap-town .eyebrow,body.nap-town .intro-copy,body.nap-town .input-hint{color:#fffaf0e0}
+body.nap-town .control-switch,body.nap-town .tools{background:#123f3885;border-color:#fff8e640}
+body.nap-town .control-switch button,body.nap-town .tool{color:#fffaf0d9}
+body.nap-town .control-switch button[aria-pressed="true"],body.nap-town .tool:hover,body.nap-town .tool.active{color:#fffdf6;background:#ffffff2b}
+body.nap-town .interaction{color:#fffaf0;text-shadow:none;background:#123f38c7;border:1px solid #fff8e640;border-radius:5px;padding:8px 13px}
+body.nap-town .interaction kbd{color:#123f38;background:#ffe7a8}
+body.nap-town .toast{color:#fffaf0;background:#123f38db;border-color:#fff8e640}
+body.nap-town .direction,body.nap-town #touch-interact,body.nap-town #touch-pause{color:#fffaf0;border-color:#fff8e673;background:#123f3880}
+@media(orientation:portrait){body.nap-town::before{background:linear-gradient(0deg,#0b332eeb 0,#0e3c36bf 36%,#0e3c3640 56%,transparent 72%)}}
+
+/* 16 · Bright water and a brighter sky: the lettering brings a little depth of its own. */
+body.skylight-pool::before{background:linear-gradient(94deg,#063a52c9,#0749637a 31%,transparent 60%)}
+body.skylight-pool::after{box-shadow:none}
+body.skylight-pool.clean-view::before{opacity:0}
+body.skylight-pool .masthead,body.skylight-pool .location-label,body.skylight-pool .play-hint,body.skylight-pool .scene-caption,body.skylight-pool .look-hint,body.skylight-pool .direction-label{color:#f4fdff;text-shadow:0 1px 2px #06354acc,0 0 12px #06354a8c}
+body.skylight-pool .wordmark-cn,body.skylight-pool .world-status,body.skylight-pool .location-label small,body.skylight-pool .scene-caption p{color:#f4fdffe8}
+body.skylight-pool .intro{color:#f6feff;filter:drop-shadow(0 1px 9px #06354a94)}
+body.skylight-pool h1>span{color:#9df0f2}
+body.skylight-pool .eyebrow,body.skylight-pool .intro-copy,body.skylight-pool .input-hint{color:#f4fdffe0}
+body.skylight-pool .control-switch,body.skylight-pool .tools{background:#07506b80;border-color:#dffaff40}
+body.skylight-pool .control-switch button,body.skylight-pool .tool{color:#f4fdffd9}
+body.skylight-pool .control-switch button[aria-pressed="true"],body.skylight-pool .tool:hover,body.skylight-pool .tool.active{color:#fff;background:#ffffff2b}
+body.skylight-pool .interaction{color:#f4fdff;text-shadow:none;background:#074a63c4;border:1px solid #dffaff40;border-radius:5px;padding:8px 13px}
+body.skylight-pool .interaction kbd{color:#074a63;background:#c5f6f6}
+body.skylight-pool .toast{color:#f4fdff;background:#074a63d6;border-color:#dffaff40}
+body.skylight-pool .direction,body.skylight-pool #touch-interact,body.skylight-pool #touch-pause{color:#f4fdff;border-color:#dffaff73;background:#074a6380}
+@media(orientation:portrait){body.skylight-pool::before{background:linear-gradient(0deg,#063a52e6 0,#074963b8 34%,#0749633d 54%,transparent 70%)}}
+
+/* 17 · 潮汐之眼 */
+body.tidal-eye::before{background:linear-gradient(100deg,#08151ed4,transparent 49%)}
+body.tidal-eye::after{box-shadow:none}
+body.tidal-eye.clean-view::before{opacity:0}
+body.tidal-eye .intro,body.tidal-eye .masthead,body.tidal-eye .location-label,body.tidal-eye .play-hint,body.tidal-eye .look-hint,body.tidal-eye .scene-caption{color:#edf5f6;text-shadow:0 1px 3px #02151e,0 0 15px #02151ebb}
+body.tidal-eye h1>span{color:#b6dce5}
+body.tidal-eye :is(.eyebrow,.intro-copy,.input-hint,.wordmark-cn,.world-status,.location-label small,.scene-caption p){color:#dfeef1df}
+body.tidal-eye :is(.tools,.direction,.control-switch,#touch-interact,#touch-pause,.interaction,.toast){color:#f2fbff;background:#0c232fb5;border-color:#c0d5dc50}
+body.tidal-eye .interaction{border-radius:5px;padding:8px 13px}
+body.tidal-eye .enter-button,body.tidal-eye .interaction kbd{color:#132b37;background:#e0edf1}
+body.tidal-eye :is(.control-switch button,.tool,.direction-label){color:#edf6f8d9}
+@media (orientation:portrait){body.tidal-eye::before{background:linear-gradient(0deg,#05131eed,#07182082 32%,transparent 55%)}}
+
+/* 18 · 洛希极限: the picture is the light; the lettering keeps to the shade of the valley. */
+body.roche-limit::before{background:linear-gradient(96deg,#17211fd6,#22302c78 30%,transparent 58%)}
+body.roche-limit::after{box-shadow:none}
+body.roche-limit.clean-view::before{opacity:0}
+body.roche-limit :is(.intro,.masthead,.location-label,.play-hint,.look-hint,.scene-caption,.direction-label){color:#f8f3e8;text-shadow:0 1px 2px #15201dc7,0 0 13px #15201d8f}
+body.roche-limit .intro{text-shadow:none;filter:drop-shadow(0 1px 9px #15201d94)}
+body.roche-limit h1>span{color:#f3d3a0}
+body.roche-limit :is(.eyebrow,.intro-copy,.input-hint,.wordmark-cn,.world-status,.location-label small,.scene-caption p){color:#f8f3e8e2}
+body.roche-limit :is(.tools,.direction,.control-switch,#touch-interact,#touch-pause,.interaction,.toast){color:#f8f3e8;background:#2430299e;border-color:#f8ecd547}
+body.roche-limit .interaction{text-shadow:none;border-width:1px;border-style:solid;border-radius:5px;padding:8px 13px}
+body.roche-limit .toast{background:#243029d9}
+/* in the car the words step down onto the bonnet and leave the road alone; the key stays named at the foot of the page */
+body.roche-limit.room-seated .interaction{bottom:clamp(56px,12.5vh,118px)}
+body.roche-limit.room-seated .interaction.fresh{animation:roche-prompt 9s ease-in forwards}
+@keyframes roche-prompt{0%,72%{opacity:1}100%{opacity:0}}
+body.roche-limit .enter-button,body.roche-limit .interaction kbd{color:#2a352e;background:#f1dcb4}
+body.roche-limit :is(.control-switch button,.tool){color:#f8f3e8d9}
+body.roche-limit :is(.control-switch button[aria-pressed="true"],.tool:hover,.tool.active){color:#fffaf0;background:#ffffff2b}
+@media (orientation:portrait){body.roche-limit::before{background:linear-gradient(0deg,#141d1be6 0,#1c2723b0 32%,#22302c3d 52%,transparent 68%)}}
+
+/* 19 · 雾城回响. Keep the central vanishing point clear in a following shot. */
+.perspective-hint,body.following-walker .crosshair{display:none}
+body.mistworks .perspective-hint{display:inline}
+body.mistworks.room-seated :is(.perspective-hint,#perspective-button){display:none}
+body.mistworks::before{background:linear-gradient(96deg,#071111c9,#1019166b 28%,transparent 54%)}
+body.mistworks::after{box-shadow:none}
+body.mistworks.clean-view::before{opacity:0}
+body.mistworks :is(.intro,.masthead,.location-label,.play-hint,.look-hint,.scene-caption,.direction-label){color:#f6efe2;text-shadow:0 1px 3px #0d1615ed,0 0 16px #0d1615a6}
+body.mistworks .intro{filter:drop-shadow(0 2px 10px #12191473)}
+body.mistworks h1>span{color:#eab28b}
+body.mistworks :is(.wordmark-cn,.world-status,.eyebrow,.intro-copy,.input-hint,.location-label small,.scene-caption p){color:#f3ede1ed}
+body.mistworks :is(.tools,.direction,.control-switch,#touch-interact,#touch-pause,.interaction,.toast){color:#fff4e3;border-color:#e8dcc545;background:#11201f9e}
+body.mistworks :is(.tool,.control-switch button){color:#f2e8d5df}
+body.mistworks :is(.tool:hover,.tool.active,.control-switch button[aria-pressed="true"],#perspective-button[aria-pressed="true"]){background:#f7e4cc30;color:#fff6e9}
+body.mistworks .enter-button,body.mistworks .interaction kbd{color:#252e2c;background:#f0debf;text-shadow:none}
+body.mistworks .interaction{border:1px solid #ead8b355;border-radius:5px;padding:8px 13px;background:#182422d9}
+body.mistworks .toast{background:#182422e3;top:max(92px,calc(env(safe-area-inset-top) + 86px));bottom:auto;width:max-content;max-width:calc(100vw - 36px);text-wrap:balance}
+body.mistworks.screen-mode .interaction kbd{display:none}
+body.mistworks.playing:has(.toast.show) .interaction{opacity:0}
+@media (orientation:landscape) and (max-height:500px){
+  body.mistworks .toast{top:max(60px,calc(env(safe-area-inset-top) + 53px));padding:7px 13px;font-size:10px}
+  body.mistworks.screen-mode.playing .interaction{bottom:78px}
+}
+body.mistworks .live-dot{background:#f79664;box-shadow:0 0 9px #ff804b}
+body.mistworks .location-label{filter:drop-shadow(0 1px 5px #0008)}
+body.mistworks .look-hint{opacity:.75}
+@media (orientation: portrait){
+  body.mistworks::before{background:linear-gradient(20deg,#0b1312ce,transparent 55%),linear-gradient(100deg,#0a111087 2%,transparent 72%)}
+  body.mistworks .intro{top:clamp(93px,19dvh,215px);bottom:auto}
+  body.mistworks .intro-copy{margin-bottom:20px}
+  body.mistworks .location-label{top:max(calc(env(safe-area-inset-top) + 62px),78px)}
+  body.mistworks .scene-caption{display:none}
+  body.mistworks .tools{max-width:calc(100vw - 18px);right:max(12px,env(safe-area-inset-right))}
+  body.mistworks .tool{flex-shrink:1;min-width:28px}
+  body.mistworks .toast{top:max(138px,calc(env(safe-area-inset-top) + 120px));padding:10px 14px}
+  body.mistworks.screen-mode .interaction{top:max(138px,calc(env(safe-area-inset-top) + 120px));bottom:auto}
+}
+@media (min-width:761px) and (max-width:1040px){
+  body.mistworks .play-hint{gap:12px;left:31%}
+}
+
+/* 20 · 微光索道. The light in the gap belongs to the picture; the words stay with the shaded wall. */
+body.cableway::before{background:linear-gradient(96deg,#0b0a0edb,#14111566 27%,transparent 52%)}
+body.cableway::after{box-shadow:none}
+body.cableway.clean-view::before{opacity:0}
+body.cableway :is(.intro,.masthead,.location-label,.play-hint,.look-hint,.scene-caption,.direction-label){color:#f6ebdf;text-shadow:0 1px 3px #0c090ded,0 0 15px #0c090da6}
+body.cableway .intro{filter:drop-shadow(0 2px 10px #0d0a0e73)}
+body.cableway h1>span{color:#f3ae78}
+body.cableway :is(.wordmark-cn,.world-status,.eyebrow,.intro-copy,.input-hint,.location-label small,.scene-caption p){color:#f1e6dcea}
+body.cableway :is(.tools,.direction,.control-switch,#touch-interact,#touch-pause,.interaction,.toast){color:#fdf1e2;border-color:#f0cfae40;background:#1b161aa6}
+body.cableway :is(.tool,.control-switch button){color:#f2e6d9dc}
+body.cableway :is(.tool:hover,.tool.active,.control-switch button[aria-pressed="true"]){background:#ffd9ae2b;color:#fff6e9}
+body.cableway .enter-button,body.cableway .interaction kbd{color:#33241c;background:#f4cfa4;text-shadow:none}
+body.cableway .interaction{border:1px solid #f0cfae48;border-radius:5px;padding:8px 13px;background:#1b161ad4;text-shadow:none}
+body.cableway .toast{background:#1b161ae0}
+body.cableway .live-dot{background:#ffb066;box-shadow:0 0 9px #ff8f43}
+@media (orientation:portrait){body.cableway::before{background:linear-gradient(0deg,#0b090de8 0,#120f1396 31%,#1512173b 50%,transparent 66%)}}

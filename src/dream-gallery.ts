@@ -10,6 +10,13 @@ export interface Arrival { scene:THREE.Scene; position:THREE.Vector3; yaw:number
 const factories:Record<ThemeId,()=>Promise<(scene:THREE.Scene)=>ThemeRoom>>={
   'after-school':()=>import('./after-school-room.ts').then(m=>m.createAfterSchoolRoom),
   'last-train':()=>import('./last-train-room.ts').then(m=>m.createLastTrainRoom),
+  'millennium-town':()=>import('./town-room.ts').then(m=>m.createTownRoom),
+  'nap-town':()=>import('./nap-room.ts').then(m=>m.createNapRoom),
+  'skylight-pool':()=>import('./pool-room.ts').then(m=>m.createPoolRoom),
+  'tidal-eye':()=>import('./tide-room.ts').then(m=>m.createTideRoom),
+  mistworks:()=>import('./mist-room.ts').then(m=>m.createMistRoom),
+  cableway:()=>import('./cable-room.ts').then(m=>m.createCableRoom),
+  'roche-limit':()=>import('./roche-room.ts').then(m=>m.createRocheRoom),
   autumn:()=>import('./autumn-room.ts').then(m=>m.createAutumnRoom),
   velvet:()=>import('./velvet-room.ts').then(m=>m.createVelvetRoom),
   nocturne:()=>import('./nocturne-room.ts').then(m=>m.createNocturneRoom),
@@ -143,8 +150,11 @@ export class DreamGallery {
       return door && door.progress>=.84 ? door.destination! : null;
     }
     const door=this.themeDoor!;
-    return door.progress>.84 && position.z>door.center.z+.26 && (this.location!=='courtyard' || position.z<7.3)
-      && Math.abs(position.x-door.center.x)<.78?'hall':null;
+    const dx=position.x-door.center.x,dz=position.z-door.center.z;
+    const depth=dx*door.normal.x+dz*door.normal.z;
+    const across=dx*door.normal.z-dz*door.normal.x;
+    return door.progress>.84 && depth<-.26 && (this.location!=='courtyard' || position.z<7.3)
+      && Math.abs(across)<.78?'hall':null;
   }
   async travel(destination:LocationId):Promise<Arrival>{
     this.lastTravelCacheHit=false;
@@ -169,7 +179,7 @@ export class DreamGallery {
           if(nextTheme.dispose)nextScene.userData.disposeTheme=nextTheme.dispose;
           await nextScene.userData.assetsReady;
           nextTheme.keepsake?.reset();
-          nextDoor=createDreamDoor(nextScene,nextTheme.returnDoorX??0,nextTheme.returnDoorZ??6.08,Math.PI,'↩','梦境圆厅',roomDetails(destination).color,undefined,destination==='after-school');
+          nextDoor=createDreamDoor(nextScene,nextTheme.returnDoorX??0,nextTheme.returnDoorZ??6.08,nextTheme.returnDoorYaw??Math.PI,'↩','梦境圆厅',roomDetails(destination).color,undefined,destination==='after-school');
           if(nextTheme.finishDoor)nextTheme.finishDoor(nextDoor);else createThresholdPreview(nextScene,nextDoor);
         }catch(error){disposeRoom(nextScene);throw error;}
       }
@@ -187,6 +197,7 @@ export class DreamGallery {
       this.hall.doors.forEach(d=>{d.opened=false;d.progress=0;d.update(0);});
       return {scene:nextScene,position:new THREE.Vector3(0,1.7,0),yaw:0,pitch:0,name:'梦境圆厅',english:'THE DREAM ROTUNDA',time:'∞'};
     }
+    nextTheme!.onEnter?.();
     const entry=nextTheme!.entry;
     if(entry){
       return {scene:nextScene,position:new THREE.Vector3(...entry.position),yaw:entry.yaw,pitch:entry.pitch,

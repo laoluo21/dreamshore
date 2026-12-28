@@ -280,18 +280,25 @@ test('gallery connects the original room and every suite, preserves walking rout
       ? [[0,4.55],[0,1.962],[1.293,1.73],[1.29,.012]]
       : reference.id==='horizon'
       ? [[0,4.55],[.30,4.52],[.30,2.64],[-.11,1.94],[-.11,-.16]]
+      // The pool of the picture begins two metres ahead; the way on dry feet goes round it.
+      : reference.id==='skylight-pool'
+      ? [[0,4.55],[0,-1],[6.5,-1],[7.9,-5.4]]
+      // Room 20 begins where a picture was taken, beside the balustrade; its gate is in the inner wall.
+      : reference.id==='cableway'
+      ? [[.62,6.71],[1.2,-4]]
       : [[0,4.55],[0,aisleEnd]];
     for(let i=1;i<path.length;i++)clearPath(gallery,path[i-1],path[i],reference.name+' entrance path');
     const suiteScene = gallery.scene;
     for (const time of [0, 7200]) { gallery.update(time, 1 / 60); verifyScene(suiteScene, `${reference.id} at ${time}s`); }
     assert.equal(gallery.doors.length, 1, `${reference.id}: one return doorway is active`);
     const returnDoor = gallery.doors[0];
+    const beyond=returnDoor.center.clone().addScaledVector(returnDoor.normal,-.47);
     assert.equal(gallery.collides(returnDoor.center.x, returnDoor.center.z), true, `${reference.id}: return leaf starts closed`);
-    assert.equal(gallery.passage(new THREE.Vector3(returnDoor.center.x, 1.7, returnDoor.center.z+.47)), null, `${reference.id}: the closed return leaf prevents travel`);
+    assert.equal(gallery.passage(beyond), null, `${reference.id}: the closed return leaf prevents travel`);
     settleDoor(gallery, returnDoor);
     for(let i=path.length-1;i>0;i--)clearPath(gallery,path[i],path[i-1], `${reference.id}: return through furniture aisle`);
-    clearPath(gallery, [0, 4.55], [returnDoor.center.x, returnDoor.center.z+.47], `${reference.id}: route back to the open return door`);
-    assert.equal(gallery.passage(new THREE.Vector3(returnDoor.center.x, 1.7, returnDoor.center.z+.47)), 'hall');
+    clearPath(gallery, path[0], [beyond.x, beyond.z], `${reference.id}: route back to the open return door`);
+    assert.equal(gallery.passage(beyond), 'hall');
     const assertDisposed = watchDisposal(suiteScene);
 
     arrival = await gallery.travel('hall');
@@ -406,13 +413,15 @@ test('05 · the riverside has a clear walk, a free bench, a permanent couple and
   assert.equal(freed,1,'private render targets released at eviction');
 });
 
-test('the rotunda numbers its thirteen active rooms consecutively and each has its own preview',()=>{
+test('the rotunda numbers its twenty active rooms consecutively and each has its own preview',()=>{
   assert.deepEqual(ROOM_DIRECTORY.map(r=>[r.number,r.id,r.name]),[
     ['01','sunset','落日未眠'],['02','courtyard','千禧家属院'],['03','aqua','琉璃晴夏'],
     ['04','school','向阳路小学'],['05','online','等你上线'],['06','autumn','秋千上的晚霞'],
     ['07','velvet','红丝绒酒吧'],['08','nocturne','午夜琴房'],['09','azure','海风奏鸣曲'],
     ['10','horizon','晴空彼岸'],['11','lagoon','蓝海眠室'],['12','after-school','放学以后'],
-    ['13','last-train','开往昨天']
+    ['13','last-train','开往昨天'],['14','millennium-town','千禧十字镇'],['15','nap-town','午安镇'],
+    ['16','skylight-pool','天光泳池'],['17','tidal-eye','潮汐之眼'],['18','roche-limit','洛希极限'],['19','mistworks','雾城回响'],
+    ['20','cableway','微光索道']
   ]);
   const seen=new Set();
   for(const room of ROOM_DIRECTORY){
@@ -425,7 +434,7 @@ test('the rotunda numbers its thirteen active rooms consecutively and each has i
 });
 
 test('old bookmarks follow retained scenes, retired scene ids fall back to the hall',()=>{
-  for(const [key,id] of [['millennium','courtyard'],['09','azure'],['10','horizon'],['11','lagoon'],['12','after-school'],['13','last-train']]){
+  for(const [key,id] of [['millennium','courtyard'],['09','azure'],['10','horizon'],['11','lagoon'],['12','after-school'],['13','last-train'],['14','millennium-town'],['15','nap-town'],['16','skylight-pool'],['17','tidal-eye'],['18','roche-limit'],['19','mistworks'],['20','cableway']]){
     assert.equal(resolveRoom(key),id);
   }
   for(const key of [null,'','meadow','ocean','sakura','cloud','waterfall','coast','pixel','unknown','constructor']){

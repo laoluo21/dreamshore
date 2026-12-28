@@ -4,6 +4,18 @@ import { FOOTSTEP_RATE, FOOTSTEP_VARIANTS, synthesizeFootstep, type FootstepSurf
 import { SchoolInstruments } from './after-school-score.ts';
 import { SchoolAudio } from './after-school-audio.ts';
 import { TrainAudio, playReed, type TrainCue } from './last-train-audio.ts';
+import { TownAudio, type TownCue } from './town-audio.ts';
+import type { CrossingState } from './town-plan.ts';
+import { NapAudio } from './nap-audio.ts';
+import type { NapAmbient, NapCue } from './nap-play.ts';
+import { TideAudio } from './tide-audio.ts';
+import { PoolAudio } from './pool-audio.ts';
+import type { PoolAmbient, PoolCue } from './pool-play.ts';
+import { MistAudio, type MistAmbient } from './mist-audio.ts';
+import { CableAudio } from './cable-audio.ts';
+import type { CableAmbient, CableCue } from './cable-play.ts';
+import { RocheAudio } from './roche-audio.ts';
+import type { RocheAmbient, RocheCue } from './roche-play.ts';
 import { SOUNDTRACK_TITLES, SUITE_METADATA, isSuiteScoreId, suiteStep, type SuiteNoteEvent } from './suite-scores.ts';
 const BEAT = 60 / 64;
 const CHORDS = [
@@ -40,6 +52,15 @@ export class Ambience {
   private schoolBellPlayed=false;
   private schoolAudio?: SchoolAudio;
   private trainAudio?: TrainAudio;
+  private townAudio?: TownAudio;
+  private napAudio?: NapAudio;
+  private poolAudio?: PoolAudio;
+  private tideAudio?: TideAudio;
+  private rocheAudio?: RocheAudio;
+  private mistAudio?: MistAudio;
+  private cableAudio?: CableAudio;
+  /** Water between the music and the ears. */
+  private poolVeil?: BiquadFilterNode;
   private steps?: GainNode;
   private reverbSend?: GainNode;
   private whiteNoise?: AudioBuffer;
@@ -67,7 +88,7 @@ export class Ambience {
 
   private headphones=false;
   wearHeadphones(on:boolean){
-    if(on && this.location!=='horizon' && this.location!=='lagoon')return;
+    if(on && this.location!=='horizon' && this.location!=='lagoon' && this.location!=='millennium-town')return;
     if(this.headphones===on)return;
     this.headphones=on;this.applySea();
     if(this.context&&this.music)this.music.gain.setTargetAtTime(this.levels.music*(on?1.27:1),this.context.currentTime,.28);
@@ -116,6 +137,13 @@ export class Ambience {
     const ctx=this.context!;
     this.schoolAudio?.dispose();this.schoolAudio=undefined;
     this.trainAudio?.dispose();this.trainAudio=undefined;
+    this.townAudio?.dispose();this.townAudio=undefined;
+    this.napAudio?.dispose();this.napAudio=undefined;
+    this.tideAudio?.dispose();this.tideAudio=undefined;
+    this.rocheAudio?.dispose();this.rocheAudio=undefined;
+    this.mistAudio?.dispose();this.mistAudio=undefined;
+    this.cableAudio?.dispose();this.cableAudio=undefined;
+    this.poolAudio?.dispose();this.poolAudio=undefined;this.poolVeil=undefined;
     this.schoolInstruments=undefined;this.schoolBellPlayed=false;
     this.summerBus?.gain.setTargetAtTime(0,ctx.currentTime,.036);
     this.summerBus=undefined;
@@ -141,6 +169,11 @@ export class Ambience {
       sleepFilter.Q.value = .45;
       this.scoreBus.connect(sleepFilter).connect(this.music!);
       busNodes.push(sleepFilter);
+    } else if (this.location === 'skylight-pool') {
+      const veil = this.poolVeil = ctx.createBiquadFilter();
+      veil.type = 'lowpass'; veil.frequency.value = 9000; veil.Q.value = .3;
+      this.scoreBus.connect(veil).connect(this.music!);
+      busNodes.push(veil);
     } else {
       this.scoreBus.connect(this.music!);
     }
@@ -163,6 +196,13 @@ export class Ambience {
       this.schoolAudio=new SchoolAudio(ctx,this.sea!,outdoor);
     }
     if(this.location==='last-train')this.trainAudio=new TrainAudio(ctx,this.sea!);
+    if(this.location==='millennium-town')this.townAudio=new TownAudio(ctx,this.sea!);
+    if(this.location==='nap-town')this.napAudio=new NapAudio(ctx,this.sea!);
+    if(this.location==='tidal-eye')this.tideAudio=new TideAudio(ctx,this.sea!);
+    if(this.location==='skylight-pool')this.poolAudio=new PoolAudio(ctx,this.sea!);
+    if(this.location==='roche-limit')this.rocheAudio=new RocheAudio(ctx,this.sea!);
+    if(this.location==='mistworks')this.mistAudio=new MistAudio(ctx,this.sea!);
+    if(this.location==='cableway')this.cableAudio=new CableAudio(ctx,this.sea!);
     const reverb=ctx.createConvolver();
     const reverbSeconds = suiteMeta ? suiteMeta.reverbSeconds : this.location === 'courtyard' ? 4.2 : 3.6;
     const impulse=ctx.createBuffer(2,Math.floor(ctx.sampleRate*reverbSeconds),ctx.sampleRate);
@@ -278,6 +318,50 @@ export class Ambience {
   trainCue(kind:TrainCue){
     if(this.trainAudio&&this.enabled&&this.active&&this.context?.state==='running')this.trainAudio.cue(kind);
   }
+  updateTown(x:number,y:number,z:number,crossing:CrossingState,nightFactor:number){
+    if(this.townAudio&&this.enabled&&this.active&&this.levels.ambience>0&&this.context?.state==='running')
+      this.townAudio.update(x,y,z,crossing,nightFactor);
+  }
+  townCue(kind:TownCue){
+    if(this.townAudio&&this.enabled&&this.active&&this.context?.state==='running')this.townAudio.cue(kind);
+  }
+
+  /** Cicadas, fans, breathing: all of it depends on where the player stands and which way they face. */
+  updateNap(x:number,y:number,z:number,yaw:number,town:NapAmbient){
+    if(this.napAudio&&this.enabled&&this.active&&this.context?.state==='running')this.napAudio.update(x,y,z,yaw,town);
+  }
+  /** The hall with the skylight: water near and far, and what it does to every sound once the ears are in it. */
+  updatePool(x:number,y:number,z:number,yaw:number,hall:PoolAmbient){
+    if(!this.poolAudio||!this.enabled||!this.active||this.context?.state!=='running')return;
+    this.poolAudio.update(x,y,z,yaw,hall);
+    this.poolVeil?.frequency.setTargetAtTime(9000*(1-hall.under)**2+360,this.context.currentTime,hall.under>.9?.05:.22);
+  }
+  updateTide(x:number,z:number,yaw:number,radio:boolean){
+    if(this.tideAudio&&this.enabled&&this.active&&this.context?.state==='running')this.tideAudio.update(x,z,yaw,radio);
+  }
+  updateMist(x:number,z:number,yaw:number,city:MistAmbient){
+    if(this.mistAudio&&this.enabled&&this.active&&this.context?.state==='running')this.mistAudio.update(x,z,yaw,city);
+  }
+  /** Two walls, the water between them, and car twelve on its rope. */
+  updateCable(x:number,y:number,z:number,yaw:number,canyon:CableAmbient){
+    if(this.cableAudio&&this.enabled&&this.active&&this.context?.state==='running')this.cableAudio.update(x,y,z,yaw,canyon);
+  }
+  cableCue(cue:CableCue){
+    if(this.cableAudio&&this.enabled&&this.active&&this.context?.state==='running')this.cableAudio.cue(cue);
+  }
+  /** The hillside and the car on it. */
+  updateRoche(x:number,y:number,z:number,yaw:number,road:RocheAmbient){
+    if(this.rocheAudio&&this.enabled&&this.active&&this.context?.state==='running')this.rocheAudio.update(x,y,z,yaw,road);
+  }
+  rocheCue(cue:RocheCue){
+    if(this.rocheAudio&&this.enabled&&this.active&&this.context?.state==='running')this.rocheAudio.cue(cue);
+  }
+  poolCue(cue:PoolCue){
+    if(this.poolAudio&&this.enabled&&this.active&&this.context?.state==='running')this.poolAudio.cue(cue);
+  }
+  napCue(cue:NapCue){
+    if(this.napAudio&&this.enabled&&this.active&&this.context?.state==='running')this.napAudio.cue(cue);
+  }
 
   updateCity(time: number, outside: number, ferryDistance: number, ferryDeparting: boolean, helicopterDistance: number) {
     const ctx = this.context;
@@ -343,6 +427,13 @@ export class Ambience {
     this.scoreEffects.forEach(n=>n.disconnect());this.scoreEffects=[];this.scoreBus=undefined;
     this.schoolAudio?.dispose();this.schoolAudio=undefined;
     this.trainAudio?.dispose();this.trainAudio=undefined;
+    this.townAudio?.dispose();this.townAudio=undefined;
+    this.napAudio?.dispose();this.napAudio=undefined;
+    this.tideAudio?.dispose();this.tideAudio=undefined;
+    this.rocheAudio?.dispose();this.rocheAudio=undefined;
+    this.mistAudio?.dispose();this.mistAudio=undefined;
+    this.cableAudio?.dispose();this.cableAudio=undefined;
+    this.poolAudio?.dispose();this.poolAudio=undefined;this.poolVeil=undefined;
     this.schoolInstruments=undefined;this.summerBus=undefined;
     this.cityNodes.forEach(node => node.disconnect());
     this.cityNodes = [];

@@ -1,9 +1,16 @@
 // Original Web Audio scores for the themed rooms.
 import { afterSchoolMeta, afterSchoolStep, type SchoolVoice } from './after-school-score.ts';
 import { lastTrainMeta, lastTrainStep } from './last-train-audio.ts';
+import { townMeta, townStep } from './town-audio.ts';
+import { napMeta, napStep } from './nap-audio.ts';
+import { tideMeta, tideStep } from './tide-audio.ts';
+import { poolMeta, poolStep } from './pool-audio.ts';
+import { mistMeta, mistStep } from './mist-audio.ts';
+import { cableMeta, cableStep } from './cable-audio.ts';
+import { rocheMeta, rocheStep } from './roche-audio.ts';
 
 type AlbumId='autumn'|'velvet'|'nocturne'|'azure'|'horizon';
-export type SuiteScoreId = 'after-school' | 'last-train' | 'aqua' | 'school' | 'online' | 'lagoon' | AlbumId;
+export type SuiteScoreId = 'after-school' | 'last-train' | 'millennium-town' | 'nap-town' | 'skylight-pool' | 'tidal-eye' | 'roche-limit' | 'mistworks' | 'cableway' | 'aqua' | 'school' | 'online' | 'lagoon' | AlbumId;
 
 export type SuiteVoiceKind =
   | SchoolVoice
@@ -62,6 +69,13 @@ export interface SuiteSoundtrackMeta {
 export const SUITE_METADATA: Record<SuiteScoreId, SuiteSoundtrackMeta> = {
   'after-school':afterSchoolMeta,
   'last-train':lastTrainMeta,
+  'millennium-town':townMeta,
+  'nap-town':napMeta,
+  'skylight-pool':poolMeta,
+  'tidal-eye':tideMeta,
+  'roche-limit':rocheMeta,
+  mistworks:mistMeta,
+  cableway:cableMeta,
   autumn:{
     id:'october-waltz',title:'十月的纸风车',stepSeconds:30/63,loopSteps:96,
     reverbSeconds:3.3,reverbSend:.36,delayBeats:1.5,delayFeedback:.12,delayEcho:.071,
@@ -230,6 +244,13 @@ export function suiteStep(id: SuiteScoreId, tick: number): SuiteStepResult {
   switch (id) {
     case 'after-school': return afterSchoolStep(tick);
     case 'last-train': return lastTrainStep(tick);
+    case 'millennium-town': return townStep(tick);
+    case 'nap-town': return napStep(tick);
+    case 'skylight-pool': return poolStep(tick);
+    case 'tidal-eye': return tideStep(tick);
+    case 'roche-limit': return rocheStep(tick);
+    case 'mistworks': return mistStep(tick);
+    case 'cableway': return cableStep(tick);
     case 'online': return onlineStep(tick);
     case 'school': return schoolStep(tick);
     case 'aqua': return aquaStep(tick);
